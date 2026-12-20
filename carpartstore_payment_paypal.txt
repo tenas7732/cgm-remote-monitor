@@ -1,0 +1,27 @@
+PayPal was already in the store from the first version, so I hardened it to production quality. I tested it against a mock of PayPal's API running on my machine, not against real PayPal, which needs your account credentials. The updated AutoParts-Store.zip is ready.
+
+How it works
+
+The customer chooses PayPal and places the order. The order is saved as unpaid and the stock is reserved.
+The server creates the PayPal payment with the order number, amount and currency, and sends the customer to PayPal. The PayPal page opens in Bulgarian or English to match the site.
+After the customer approves, PayPal sends them back to the shop and the server collects the payment. It checks that the order number, amount and currency match before marking the order paid.
+PayPal also notifies a new /webhooks/paypal address, so the order is marked paid even if the customer closes the browser right after paying. The server confirms with PayPal that each notification is genuine.
+If the customer cancels, the order page shows a "Pay now" button. Refreshing the return page after paying does no harm.
+
+My tests covered the happy path, a refreshed return link, a cancelled payment with retry, and a forged return link (ignored). They also covered webhooks with a bad signature, wrong amount, or wrong currency (all rejected), and a valid webhook (marks the order paid).
+
+To turn it on (full steps in docs/PAYPAL_PAYMENTS.md):
+
+At developer.paypal.com, create an app under Apps & Credentials. Stay on Sandbox at first.
+Put these in .env:
+PAYPAL_CLIENT_ID=...
+PAYPAL_SECRET=...
+PAYPAL_MODE=sandbox
+BASE_URL=https://your-domain
+Optionally, add a webhook at https://your-domain/webhooks/paypal for the "Payment capture completed" event. Put its ID in .env as PAYPAL_WEBHOOK_ID.
+Restart the store. PayPal becomes available at checkout. Test it with a sandbox buyer account.
+To go live, switch to live credentials, set PAYPAL_MODE=live, and create the webhook again in live mode.
+
+Without the webhook, payments still work through the return link. The webhook only matters when a customer closes the browser right after paying.
+
+The currency comes from CURRENCY in .env (EUR by default), and your PayPal account must support it.

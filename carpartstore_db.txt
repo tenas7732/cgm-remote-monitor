@@ -1,0 +1,28 @@
+The store now runs on either SQLite or PostgreSQL, switchable in .env, and the schema is included for both. I ran the same end-to-end test on SQLite and on a real PostgreSQL 16 server, and every check passed. The new AutoParts-Store.zip is the one to use. I sent an earlier zip a moment before it, and a single check in my test script failed because card payments weren't enabled for that run. I fixed the script and re-sent, so the latest one is final.
+
+Switching in .env:
+
+ini
+DB_TYPE=sqlite        # default, nothing to set up
+# or
+DB_TYPE=postgres
+DATABASE_URL=postgres://user:password@localhost:5432/autoparts
+DB_SSL=false          # set true for hosted databases (Neon, Supabase, Render, …)
+
+For PostgreSQL, create the database first (CREATE DATABASE autoparts ENCODING 'UTF8';). The app creates all the tables itself on first start. If it can't connect, it stops with a clear message. SQLite keeps its data in data/store.db.
+
+Schema files:
+
+db/schema.sqlite.sql and db/schema.postgres.sql contain the same structure in each database's dialect. Both include the indexes, foreign keys and cascade deletes, and the files carry short comments.
+docs/DATABASE.md explains each table and column, shows an ER diagram, and has the PostgreSQL setup commands.
+
+There are 9 tables:
+
+Catalogue: categories, products.
+Vehicles: makes, years, models.
+Compatibility: product_models.
+Orders: orders, order_items.
+Admin: admins.
+
+
+За вече съществуваща база пуснете npm run load-vehicles; можете да го пускате повторно безопасно. Разархивирайте в нова папка и изпълнете npm install. Подробности има в README.
